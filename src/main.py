@@ -12,9 +12,9 @@ from datetime import datetime
 import time
 
 API_KEY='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'
-LLM_MODEL = 'mixtral-8x7b-32768'
 
-
+# Models
+LLM_MODEL = 'llama-3.1-70b-versatile'
 
 # Google Sheets API setup
 SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
@@ -53,13 +53,12 @@ def get_google_sheet_data(spreadsheet_id):
     col_count = properties.get('gridProperties').get('columnCount')
     
     range_name = f'{sheet_name}!A1:{chr(64+col_count)}{row_count}'
-    #range_name = f'{sheet_name}!A1:G1'
     
     result = sheet.values().get(spreadsheetId=spreadsheet_id,
                                 range=range_name).execute()
 
     print(result.get('values', []))                            
-    return result.get('values', [])
+    return result.get('values', []), service
 
 def get_mongodb_data(connection_string, database_name, collection_name):
     client = MongoClient(connection_string)
@@ -97,9 +96,10 @@ def process_story(title, author, level, age_group):
     summary = summary_response.choices[0].message.content
     print(summary)
 
-    # Divide summary into 7 equal chunks
-    chunks = divide_into_equal_chunks(summary, len(summary)/500)
-    print (f'Divided into {len(chunks)} chunks')
+    # Divide summary into chunks
+    chunks = divide_into_equal_chunks(summary, max(1, len(summary) // 500))
+    print(f'Divided into {len(chunks)} chunks')
+    
     # Chapter Writing Agent
     chapters = []
     for i, chunk in enumerate(chunks, 1):
@@ -131,16 +131,19 @@ def save_story_to_md(title, author, story, level):
     with open(f'books/{filename}', 'w', encoding='utf-8') as f:
         f.write(f"# {title}\n\nBy {author}\n\n{story}")
 
-def update_data_source(data_source, index, processed=True):
-    if isinstance(data_source, list):  # Google Sheets
-        data_source[index][0] = 'TRUE'
-        data_source[index][1] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        # Update Google Sheet here
-    else:  # MongoDB
-        data_source.update_one(
-            {"_id": data_source[index]["_id"]},
-            {"$set": {"processed": True, "processed_date": datetime.now()}}
-        )
+def update_data_source(service, spreadsheet_id, row_index, processed=True):
+    sheet = service.spreadsheets()
+    range_name = f'Sheet1!A{row_index}:B{row_index}'
+    values = [
+        ['TRUE', datetime.now().strftime("%Y-%m-%d %H:%M:%S")]
+    ]
+    body = {
+        'values': values
+    }
+    result = sheet.values().update(
+        spreadsheetId=spreadsheet_id, range=range_name,
+        valueInputOption='USER_ENTERED', body=body).execute()
+    print(f"{result.get('updatedCells')} cells updated.")
 
 def main():
     # Ask user for data source
@@ -148,7 +151,7 @@ def main():
 
     if source == '1':
         spreadsheet_id = '1Xfg4vR92BTSkdn-5asN3DWm5L5KyK8QTYw9Ld9NFZr4'
-        data = get_google_sheet_data(spreadsheet_id)
+        data, service = get_google_sheet_data(spreadsheet_id)
     elif source == '2':
         connection_string = input("Enter MongoDB connection string: ")
         database_name = input("Enter database name: ")
@@ -158,8 +161,7 @@ def main():
         print("Invalid choice. Exiting.")
         return
 
-    for i, row in enumerate(data[1:], start=1):  # Start enumeration from 1
-        #if len(row) > 5 and row[5] != 'TRUE':  # Check if not processed
+    for i, row in enumerate(data[1:], start=2):  # Start enumeration from 2 to account for header row
         if row[0] != 'TRUE':  # Check if not processed
             title, author, url, level, age_group = row[2:7]
             print(f"Processing: {title} by {author}")
@@ -167,7 +169,7 @@ def main():
                 story = process_story(title, author, level, age_group)
                 save_story_to_md(title, author, story, level)
                 if source == '1':
-                    update_data_source(service, spreadsheet_id, i + 1)  # +1 because we skipped the header
+                    update_data_source(service, spreadsheet_id, i)
                 else:
                     # Update MongoDB (implement this part if needed)
                     pass
