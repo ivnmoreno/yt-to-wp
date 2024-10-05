@@ -12,6 +12,9 @@ from datetime import datetime
 import time
 
 API_KEY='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'
+LLM_MODEL = 'mixtral-8x7b-32768'
+
+
 
 # Google Sheets API setup
 SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
@@ -50,9 +53,12 @@ def get_google_sheet_data(spreadsheet_id):
     col_count = properties.get('gridProperties').get('columnCount')
     
     range_name = f'{sheet_name}!A1:{chr(64+col_count)}{row_count}'
+    #range_name = f'{sheet_name}!A1:G1'
     
     result = sheet.values().get(spreadsheetId=spreadsheet_id,
                                 range=range_name).execute()
+
+    print(result.get('values', []))                            
     return result.get('values', [])
 
 def get_mongodb_data(connection_string, database_name, collection_name):
@@ -86,7 +92,7 @@ def process_story(title, author, level, age_group):
     summary_prompt = f"Provide a summary of the book '{title}' by {author}."
     summary_response = groq_client.chat.completions.create(
         messages=[{"role": "user", "content": summary_prompt}],
-        model="mixtral-8x7b-32768"
+        model=LLM_MODEL
     )
     summary = summary_response.choices[0].message.content
     print(summary)
@@ -102,7 +108,7 @@ def process_story(title, author, level, age_group):
         chapter_prompt = f"Write a chapter for a {level} level {age_group} English learner based on this summary chunk:\n\n{chunk}\n\nProvide a chapter title, and create the chapter content."
         chapter_response = groq_client.chat.completions.create(
             messages=[{"role": "user", "content": chapter_prompt}],
-            model="mixtral-8x7b-32768"
+            model=LLM_MODEL
         )
         chapters.append(chapter_response.choices[0].message.content)
         joined_chapters = ''.join(chapters)
@@ -114,7 +120,7 @@ def process_story(title, author, level, age_group):
     refining_prompt = f"Refine and polish the following story for {level} level {age_group} English learners:\n\n{''.join(chapters)}"
     refining_response = groq_client.chat.completions.create(
         messages=[{"role": "user", "content": refining_prompt}],
-        model="mixtral-8x7b-32768"
+        model=LLM_MODEL
     )
     refined_story = refining_response.choices[0].message.content
 
@@ -122,13 +128,13 @@ def process_story(title, author, level, age_group):
 
 def save_story_to_md(title, author, story, level):
     filename = f"{title.replace(' ', '_')}_{author.replace(' ', '_')}_{level.replace(' ', '_')}.md"
-    with open(filename, 'w', encoding='utf-8') as f:
+    with open(f'books/{filename}', 'w', encoding='utf-8') as f:
         f.write(f"# {title}\n\nBy {author}\n\n{story}")
 
 def update_data_source(data_source, index, processed=True):
     if isinstance(data_source, list):  # Google Sheets
-        data_source[index][5] = 'TRUE'
-        data_source[index][6] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        data_source[index][0] = 'TRUE'
+        data_source[index][1] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         # Update Google Sheet here
     else:  # MongoDB
         data_source.update_one(
@@ -142,8 +148,6 @@ def main():
 
     if source == '1':
         spreadsheet_id = '1Xfg4vR92BTSkdn-5asN3DWm5L5KyK8QTYw9Ld9NFZr4'
-        #spreadsheet_id = input("Enter Google Sheets ID: ")
-        #range_name = input("Enter range (e.g., Sheet1!A1:G): ")
         data = get_google_sheet_data(spreadsheet_id)
     elif source == '2':
         connection_string = input("Enter MongoDB connection string: ")
@@ -155,17 +159,18 @@ def main():
         return
 
     for i, row in enumerate(data[1:], start=1):  # Start enumeration from 1
-        if len(row) > 5 and row[5] != 'TRUE':  # Check if not processed
-            title, author, url, level, age_group = row[:5]
+        #if len(row) > 5 and row[5] != 'TRUE':  # Check if not processed
+        if row[0] != 'TRUE':  # Check if not processed
+            title, author, url, level, age_group = row[2:7]
             print(f"Processing: {title} by {author}")
             try:
                 story = process_story(title, author, level, age_group)
                 save_story_to_md(title, author, story, level)
-                #if source == '1':
-                #    update_data_source(service, spreadsheet_id, i + 1)  # +1 because we skipped the header
-                #else:
-                #    # Update MongoDB (implement this part if needed)
-                #    pass
+                if source == '1':
+                    update_data_source(service, spreadsheet_id, i + 1)  # +1 because we skipped the header
+                else:
+                    # Update MongoDB (implement this part if needed)
+                    pass
                 print(f"Completed: {title} by {author}")
             except Exception as e:
                 print(f"Error processing {title} by {author}: {e}")
