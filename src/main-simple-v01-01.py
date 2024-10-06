@@ -1,5 +1,6 @@
 import os
 import time
+import json
 from datetime import datetime
 
 from google.oauth2.credentials import Credentials
@@ -10,12 +11,25 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from groq import Groq
 
+# Read configuration from file
+config_file = 'config/config.json'
+if not os.path.exists(config_file):
+    print(f"Configuration file '{config_file}' not found.")
+    exit(1)
+
+with open(config_file, 'r') as f:
+    config = json.load(f)
+
+SPREADSHEET_ID = config['spreadsheet_id']
+GROQ_API_KEY = config['groq_api_key']
+
 # Initialize Groq client
-groq_client = Groq(api_key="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")
+groq_client = Groq(api_key= GROQ_API_KEY)
+LLM_MODEL = "llama-3.1-70b-versatile"
 
 # Google Sheets setup
 SCOPES = ['https://www.googleapis.com/auth/spreadsheets']
-SPREADSHEET_ID = '1Xfg4vR92BTSkdn-5asN3DWm5L5KyK8QTYw9Ld9NFZr4'
+
 
 def get_google_sheets_service():
     #creds = Credentials.from_authorized_user_file('token.json', SCOPES)
@@ -65,7 +79,7 @@ def create_summary(title, author):
     Write in the same style as the original book. Make as long as possible!
     """
     response = groq_client.chat.completions.create(
-        model="llama-3.1-70b-versatile",
+        model=LLM_MODEL,
         max_tokens=3000,
         messages=[{"role": "user", "content": prompt}]
     )
@@ -83,7 +97,7 @@ def adapt_to_cefr(summary, level):
     {summary}
     """
     response = groq_client.chat.completions.create(
-        model="llama-3.1-70b-versatile",
+        model=LLM_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt}
@@ -94,9 +108,19 @@ def adapt_to_cefr(summary, level):
 def create_vocabulary_list(adaptation, level):
     
     system_prompt = f'''
+        ## Instructions
+        
         - Find in the user prompt 10 words, verbs, and expressions relevant for {level} students of English.
-        - Rewrite each choice wrapped in '**' symbols, and add the pronunciation headed by the appropriate term for pronunciation, definition, an example sentence to it and an emoji. Do not skip a line between the entry and information provided. The Response should only include the vocabulary! Output as a code script and skip a line for every entry. Add some of the most interesting etimologies from the words or terms.
+        - Rewrite each choice wrapped in '**' symbols, and add the pronunciation headed by the appropriate term for pronunciation, definition, an example sentence to it and an emoji. Do not skip a line between the entry and information provided. The Response should only include the vocabulary! Output as a code script and skip a line for every entry.
         - Output only with what is requested here, nothing else.
+
+        ## Output format
+
+                *[WORD HERE]*
+                Pronunciation: [Pronunciation here]
+                Definition: [Definition here]
+                Example: [Example Here]
+    
     '''
 
     prompt = f'''
@@ -104,7 +128,7 @@ def create_vocabulary_list(adaptation, level):
     '''
 
     response = groq_client.chat.completions.create(
-        model="llama-3.1-70b-versatile",
+        model=LLM_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt}]
@@ -165,7 +189,7 @@ def create_quiz(adaptation):
 
     """
     response = groq_client.chat.completions.create(
-        model="llama-3.1-70b-versatile",
+        model=LLM_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt}]
@@ -187,8 +211,8 @@ def create_image_prompts(adaptation):
     Output only the image generation prompts, one per line.
     """
     response = groq_client.chat.completions.create(
-        model="llama-3.1-70b-versatile",
-        max_tokens = 3000,
+        model=LLM_MODEL,
+        max_tokens = 4000,
         temperature = 0.3,
         messages=[
             {"role": "user", "content": system_prompt},
@@ -214,28 +238,30 @@ def main():
 
         print(f"Processing: {title} by {author}")
 
+        folder_name = f'{title}_{author}_{level}'
+
         summary = create_summary(title, author)
-        save_to_file(summary, 'books/book-1-summary', f"{title}_{author}_summary.md")
+        save_to_file(summary, f'books/{folder_name}', f"{title}_{author}_1_summary.md")
         print("Clearing Token Limit - wait 65 seconds")
         time.sleep(65)
 
         adaptation = adapt_to_cefr(summary, level)
-        save_to_file(adaptation, 'books/book-2-adaptation', f"{title}_{author}_adapted_{level}.md")
+        save_to_file(adaptation, f'books/{folder_name}', f"{title}_{author}_2_adapted_{level}.md")
         print("Clearing Token Limit - wait 65 seconds")
         time.sleep(65)
 
         vocabulary = create_vocabulary_list(adaptation,level)
-        save_to_file(vocabulary, 'books/book-3-vocabulary', f"{title}_{author}_adapted_{level}.md")
+        save_to_file(vocabulary, f'books/{folder_name}', f"{title}_{author}_3_vocabulary_{level}.md")
         print("Clearing Token Limit - wait 65 seconds")
         time.sleep(65)
 
         quiz = create_quiz(adaptation)
-        save_to_file(quiz, 'books/book-4-quiz', f"{title}_{author}_quiz.py")
+        save_to_file(quiz, f'books/{folder_name}', f"{title}_{author}_4_quiz.py")
         print("Clearing Token Limit - wait 65 seconds")
         time.sleep(65)
 
         image_prompts = create_image_prompts(adaptation)
-        save_to_file(image_prompts, 'books/book-5-imageprompts', f"{title}_{author}_image_prompts.txt")
+        save_to_file(image_prompts, f'books/{folder_name}', f"{title}_{author}_5_imageprompts.txt")
         print("Clearing Token Limit - wait 65 seconds")
         time.sleep(65)
 
