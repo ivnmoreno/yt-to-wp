@@ -74,7 +74,7 @@ def create_summary(title, author):
 def adapt_to_cefr(summary, level):
     
     system_prompt = '''
-        Output the response in a well formatted html. 
+         
     '''
     
     prompt = f"""
@@ -176,10 +176,11 @@ def create_image_prompts(adaptation):
     
     system_prompt = '''
         You are a Stable Diffusion 3 Image Generator Prompt specialist. You will come up with prompts based om Pixar Animations design characteristics.
+        Come up with 5 prompts for passages and one for a book cover based on the whole adaptation.
     '''
     
     prompt = f"""
-    Select passages from the following adaptation and create image generation prompts:
+    Select 5 passages from the following adaptation and create image generation prompts:
 
     {adaptation}
 
@@ -219,7 +220,7 @@ def main():
         time.sleep(65)
 
         adaptation = adapt_to_cefr(summary, level)
-        save_to_file(adaptation, 'books/book-2-adaptation', f"{title}_{author}_adapted_{level}.html")
+        save_to_file(adaptation, 'books/book-2-adaptation', f"{title}_{author}_adapted_{level}.md")
         print("Clearing Token Limit - wait 65 seconds")
         time.sleep(65)
 
