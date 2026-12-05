@@ -1,0 +1,136 @@
+"""YouTube identifiers, caption ingestion and isolated source snapshots."""
+from __future__ import annotations
+
+import html
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from .core import AppError, LEVELS, read_text, sha256, unique_write, write_json
+
+ID = re.compile(r'[A-Za-z0-9_-]{11}\Z')
+
+
+def video_id(value: str) -> str:
+    if ID.fullmatch(value):
+        return value
+    try:
+        p = urlsplit(value)
+        if (p.scheme != 'https' or p.username or p.password or p.port not in (None, 443)
+                or any(c.isspace() or ord(c) < 32 for c in value) or '\\' in value):
+            raise ValueError
+        host = p.hostname
+        segments = p.path.strip('/').split('/')
+        if host == 'youtu.be' and len(segments) == 1:
+            result = segments[0]
+        elif host in {'youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'}:
+            if p.path == '/watch':
+                values = parse_qs(p.query).get('v', [])
+                result = values[0] if len(values) == 1 else ''
+            elif len(segments) == 2 and segments[0] in {'shorts', 'embed', 'live', 'v'}:
+                result = segments[1]
+            else:
+                result = ''
+        else:
+            result = ''
+        if ID.fullmatch(result):
+            return result
+    except ValueError:
+        pass
+    raise AppError('Invalid YouTube video ID or HTTPS YouTube URL.')
+
+
+def canonical_url(identifier: str) -> str:
+    return 'https://www.youtube.com/watch?v=' + video_id(identifier)
+
+
+def clean_vtt(value: str) -> str:
+    lines = []
+    for block in re.split(r'\r?\n\s*\r?\n', value.strip()):
+        parts = block.splitlines()
+        if not parts or parts[0].startswith(('NOTE', 'STYLE', 'REGION')):
+            continue
+        for i, line in enumerate(parts):
+            if re.match(r'^\s*\d[\d:.]+\s+-->\s+\d', line):
+                for raw in parts[i + 1:]:
+                    cleaned = ' '.join(html.unescape(re.sub(r'<[^>]*>', '', raw)).split())
+                    if cleaned and (not lines or lines[-1] != cleaned):
+                        lines.append(cleaned)
+                break
+    if not lines:
+        raise AppError('No usable WebVTT cues found.')
+    return '\n'.join(lines)
+
+
+def _yt(args: list[str], identifier: str, directory: Path) -> str:
+    # No shell, no user yt-dlp config, no credentials inherited from .env/environment.
+    env = {k: v for k, v in os.environ.items() if k in
+           {'PATH', 'LANG', 'LC_ALL', 'SYSTEMROOT', 'WINDIR', 'SSL_CERT_FILE', 'SSL_CERT_DIR'}}
+    env['HOME'] = str(directory)
+    env['USERPROFILE'] = str(directory)
+    try:
+        result = subprocess.run([sys.executable, '-m', 'yt_dlp', '--ignore-config',
+                                 '--no-playlist', '--no-cache-dir', '--socket-timeout', '20',
+                                 '--retries', '1', *args, '--', canonical_url(identifier)],
+                                cwd=directory, env=env, capture_output=True, text=True,
+                                timeout=120, check=True)
+    except (subprocess.SubprocessError, OSError):
+        raise AppError('yt-dlp failed or timed out; install the youtube extra or supply a transcript.') from None
+    return result.stdout.strip()
+
+
+def download(identifier: str) -> tuple[str, str, str]:
+    identifier = video_id(identifier)
+    with tempfile.TemporaryDirectory(prefix='yt-to-wp-') as name:
+        directory = Path(name)
+        for mode, langs in [('--write-subs', 'en,en-US,en-GB'),
+                            ('--write-auto-subs', 'en-orig'), ('--write-auto-subs', 'en.*')]:
+            try:
+                _yt([mode, '--sub-langs', langs, '--sub-format', 'vtt', '--skip-download',
+                     '-o', 'caption.%(ext)s'], identifier, directory)
+                for candidate in sorted(directory.glob('caption.*.vtt')):
+                    try:
+                        raw = read_text(candidate)
+                        transcript = clean_vtt(raw)
+                    except AppError:
+                        continue
+                    title = _yt(['--skip-download', '--get-title'], identifier, directory)
+                    if not title:
+                        raise AppError('Video title is empty.')
+                    return title, transcript, raw
+            except AppError:
+                continue
+            finally:
+                for candidate in directory.glob('caption.*.vtt'):
+                    candidate.unlink()
+    raise AppError('No usable English subtitles found; supply a local transcript instead.')
+
+
+def prepare(url: str, level: str, job: Path, transcript_path: Path | None = None,
+            title: str | None = None) -> None:
+    identifier = video_id(url)
+    if level not in LEVELS:
+        raise AppError('Invalid CEFR level.')
+    if job.exists():
+        raise AppError('Job directory already exists; choose a new directory.')
+    raw = None
+    if transcript_path:
+        text = read_text(transcript_path)
+        if transcript_path.suffix.lower() == '.vtt':
+            raw, text = text, clean_vtt(text)
+        if not title:
+            raise AppError('A source title is required with a local transcript.')
+    else:
+        title, text, raw = download(identifier)
+    if not text.strip() or len(text) > 200_000 or not title or len(title) > 500:
+        raise AppError('Source title or transcript is empty or outside limits.')
+    job.mkdir(mode=0o700, parents=True, exist_ok=False)
+    unique_write(job / 'transcript.txt', text)
+    if raw is not None:
+        unique_write(job / 'captions.vtt', raw)
+    write_json(job / 'source.json', {'video_id': identifier, 'title': title, 'level': level,
+                                    'url': canonical_url(identifier), 'sha256': sha256(text)})
