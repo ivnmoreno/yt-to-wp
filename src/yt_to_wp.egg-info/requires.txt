@@ -1,0 +1,15 @@
+requests<3,>=2.32
+python-dotenv<2,>=1.0
+jsonschema<5,>=4.21
+Jinja2<4,>=3.1.6
+Pillow<13,>=11
+beautifulsoup4<5,>=4.12
+
+[dev]
+pytest<10,>=8
+pytest-cov<8,>=5
+ruff<1,>=0.11
+build<2,>=1
+
+[youtube]
+yt-dlp
