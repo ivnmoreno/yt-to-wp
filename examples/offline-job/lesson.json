@@ -1,0 +1,409 @@
+{
+  "schema_version": "1.0",
+  "video_id": "Example1234",
+  "level": "B2",
+  "source_sha256": "419f1663731b1f844197379973d1cb74f8ae50a08ea2be75027c4cb1ae0835f9",
+  "title": "A community garden",
+  "summary": {
+    "introduction": "The community garden illustrates habitat, biodiversity, pollinator activity, ecosystem health, native plants, and species diversity.",
+    "sections": [
+      {
+        "heading": "Restoration and care",
+        "paragraphs": [
+          "Restoration, conservation, migration, shelter, and nutrients are important topics for discussion."
+        ]
+      },
+      {
+        "heading": "Learning together",
+        "paragraphs": [
+          "Adaptation, stewardship, resilience, and monitoring help learners explore environmental science."
+        ]
+      }
+    ],
+    "conclusion": "The transcript describes flowers, soil, and volunteer observations."
+  },
+  "connectors": [
+    "however",
+    "therefore",
+    "in addition",
+    "for example",
+    "although",
+    "consequently",
+    "meanwhile",
+    "finally"
+  ],
+  "vocabulary": [
+    {
+      "term": "habitat",
+      "ipa": "/example/",
+      "definition": "Practice definition for habitat.",
+      "example": "Discuss habitat in class."
+    },
+    {
+      "term": "biodiversity",
+      "ipa": "/example/",
+      "definition": "Practice definition for biodiversity.",
+      "example": "Discuss biodiversity in class."
+    },
+    {
+      "term": "pollinator",
+      "ipa": "/example/",
+      "definition": "Practice definition for pollinator.",
+      "example": "Discuss pollinator in class."
+    },
+    {
+      "term": "ecosystem",
+      "ipa": "/example/",
+      "definition": "Practice definition for ecosystem.",
+      "example": "Discuss ecosystem in class."
+    },
+    {
+      "term": "native",
+      "ipa": "/example/",
+      "definition": "Practice definition for native.",
+      "example": "Discuss native in class."
+    },
+    {
+      "term": "species",
+      "ipa": "/example/",
+      "definition": "Practice definition for species.",
+      "example": "Discuss species in class."
+    },
+    {
+      "term": "restoration",
+      "ipa": "/example/",
+      "definition": "Practice definition for restoration.",
+      "example": "Discuss restoration in class."
+    },
+    {
+      "term": "conservation",
+      "ipa": "/example/",
+      "definition": "Practice definition for conservation.",
+      "example": "Discuss conservation in class."
+    },
+    {
+      "term": "migration",
+      "ipa": "/example/",
+      "definition": "Practice definition for migration.",
+      "example": "Discuss migration in class."
+    },
+    {
+      "term": "shelter",
+      "ipa": "/example/",
+      "definition": "Practice definition for shelter.",
+      "example": "Discuss shelter in class."
+    },
+    {
+      "term": "nutrients",
+      "ipa": "/example/",
+      "definition": "Practice definition for nutrients.",
+      "example": "Discuss nutrients in class."
+    },
+    {
+      "term": "adaptation",
+      "ipa": "/example/",
+      "definition": "Practice definition for adaptation.",
+      "example": "Discuss adaptation in class."
+    },
+    {
+      "term": "stewardship",
+      "ipa": "/example/",
+      "definition": "Practice definition for stewardship.",
+      "example": "Discuss stewardship in class."
+    },
+    {
+      "term": "resilience",
+      "ipa": "/example/",
+      "definition": "Practice definition for resilience.",
+      "example": "Discuss resilience in class."
+    },
+    {
+      "term": "monitoring",
+      "ipa": "/example/",
+      "definition": "Practice definition for monitoring.",
+      "example": "Discuss monitoring in class."
+    }
+  ],
+  "chunks": [
+    {
+      "phrase": "restore natural habitats",
+      "kind": "verb phrase",
+      "context": "Volunteers can restore natural habitats."
+    },
+    {
+      "phrase": "protect native species",
+      "kind": "verb phrase",
+      "context": "Volunteers can protect native species."
+    },
+    {
+      "phrase": "support local wildlife",
+      "kind": "verb phrase",
+      "context": "Volunteers can support local wildlife."
+    },
+    {
+      "phrase": "collect reliable data",
+      "kind": "verb phrase",
+      "context": "Volunteers can collect reliable data."
+    },
+    {
+      "phrase": "observe seasonal changes",
+      "kind": "verb phrase",
+      "context": "Volunteers can observe seasonal changes."
+    },
+    {
+      "phrase": "maintain healthy soil",
+      "kind": "verb phrase",
+      "context": "Volunteers can maintain healthy soil."
+    },
+    {
+      "phrase": "reduce environmental stress",
+      "kind": "verb phrase",
+      "context": "Volunteers can reduce environmental stress."
+    },
+    {
+      "phrase": "share scientific findings",
+      "kind": "verb phrase",
+      "context": "Volunteers can share scientific findings."
+    }
+  ],
+  "chunk_exercises": [
+    {
+      "sentence": "Practice phrase 1: ___ in a complete sentence.",
+      "answer": "restore natural habitats"
+    },
+    {
+      "sentence": "Practice phrase 2: ___ in a complete sentence.",
+      "answer": "protect native species"
+    },
+    {
+      "sentence": "Practice phrase 3: ___ in a complete sentence.",
+      "answer": "support local wildlife"
+    },
+    {
+      "sentence": "Practice phrase 4: ___ in a complete sentence.",
+      "answer": "collect reliable data"
+    },
+    {
+      "sentence": "Practice phrase 5: ___ in a complete sentence.",
+      "answer": "observe seasonal changes"
+    }
+  ],
+  "listening": {
+    "notes": [
+      "Record the season mentioned."
+    ],
+    "questions": [
+      "What visits the flowers?"
+    ],
+    "checklist": [
+      "Flowers",
+      "Soil",
+      "Volunteers"
+    ]
+  },
+  "gap_exercises": [
+    {
+      "sentence": "Vocabulary practice 1: ___.",
+      "answer": "habitat"
+    },
+    {
+      "sentence": "Vocabulary practice 2: ___.",
+      "answer": "biodiversity"
+    },
+    {
+      "sentence": "Vocabulary practice 3: ___.",
+      "answer": "pollinator"
+    },
+    {
+      "sentence": "Vocabulary practice 4: ___.",
+      "answer": "ecosystem"
+    },
+    {
+      "sentence": "Vocabulary practice 5: ___.",
+      "answer": "native"
+    },
+    {
+      "sentence": "Vocabulary practice 6: ___.",
+      "answer": "species"
+    },
+    {
+      "sentence": "Vocabulary practice 7: ___.",
+      "answer": "restoration"
+    },
+    {
+      "sentence": "Vocabulary practice 8: ___.",
+      "answer": "conservation"
+    },
+    {
+      "sentence": "Vocabulary practice 9: ___.",
+      "answer": "migration"
+    },
+    {
+      "sentence": "Vocabulary practice 10: ___.",
+      "answer": "shelter"
+    },
+    {
+      "sentence": "Vocabulary practice 11: ___.",
+      "answer": "nutrients"
+    },
+    {
+      "sentence": "Vocabulary practice 12: ___.",
+      "answer": "adaptation"
+    },
+    {
+      "sentence": "Vocabulary practice 13: ___.",
+      "answer": "stewardship"
+    },
+    {
+      "sentence": "Vocabulary practice 14: ___.",
+      "answer": "resilience"
+    },
+    {
+      "sentence": "Vocabulary practice 15: ___.",
+      "answer": "monitoring"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Practice question 1: choose habitat.",
+      "options": [
+        "habitat",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 2: choose biodiversity.",
+      "options": [
+        "biodiversity",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 3: choose pollinator.",
+      "options": [
+        "pollinator",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 4: choose ecosystem.",
+      "options": [
+        "ecosystem",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 5: choose native.",
+      "options": [
+        "native",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 6: choose species.",
+      "options": [
+        "species",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 7: choose restoration.",
+      "options": [
+        "restoration",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 8: choose conservation.",
+      "options": [
+        "conservation",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 9: choose migration.",
+      "options": [
+        "migration",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Practice question 10: choose shelter.",
+      "options": [
+        "shelter",
+        "other answer",
+        "another answer"
+      ],
+      "answer": 0
+    }
+  ],
+  "fact_fiction": [
+    {
+      "statement": "The garden supports native species.",
+      "fact": true,
+      "evidence": "The community garden supports native species."
+    },
+    {
+      "statement": "Bees visit flowers in winter.",
+      "fact": false,
+      "evidence": "Bees visit flowers in spring."
+    },
+    {
+      "statement": "Volunteers collect data weekly.",
+      "fact": true,
+      "evidence": "Volunteers collect reliable data each week."
+    },
+    {
+      "statement": "The garden provides no shelter for insects.",
+      "fact": false,
+      "evidence": "The garden provides shelter for insects."
+    },
+    {
+      "statement": "Healthy soil supports plant growth.",
+      "fact": true,
+      "evidence": "Healthy soil supports plant growth."
+    }
+  ],
+  "extensions": {
+    "individual": [
+      {
+        "title": "Individual discussion",
+        "task": "Discuss how gardens support living things.",
+        "difficulty": "medium"
+      }
+    ],
+    "pair": [
+      {
+        "title": "Pair discussion",
+        "task": "Discuss how gardens support living things.",
+        "difficulty": "medium"
+      }
+    ],
+    "group": [
+      {
+        "title": "Group discussion",
+        "task": "Discuss how gardens support living things.",
+        "difficulty": "medium"
+      }
+    ]
+  },
+  "image_prompt": "A sunlit community garden with native flowers, no text."
+}

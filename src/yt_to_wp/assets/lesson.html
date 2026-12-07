@@ -1,0 +1,25 @@
+{% macro gap_group(items, heading) %}
+<section><h2>{{ heading }}</h2><div class="exercise" data-kind="gap"><ol>
+{% for q in items %}<li><label>{{ q.sentence.split('___')[0] }}<input type="text" autocomplete="off" data-answer="{{ q.answer }}" aria-label="Answer {{ loop.index }}">{{ q.sentence.split('___')[1] }}</label></li>{% endfor %}
+</ol>{{ controls() }}</div></section>
+{% endmacro %}
+{% macro controls() %}<div class="actions"><button type="button" data-action="check">Check answers</button><button type="button" data-action="show">Show answers</button><button type="button" data-action="reset">Reset</button></div><p class="feedback" role="status" aria-live="polite"></p>{% endmacro %}
+{% macro choices(items, heading, prefix) %}<section><h2>{{ heading }}</h2><div class="exercise" data-kind="choice">
+{% for q in items %}{% set n=loop.index %}<fieldset data-answer="{{ q.answer }}"><legend>{{ n }}. {{ q.question }}</legend>{% for option in q.options %}<label><input type="radio" name="{{ prefix }}-{{ n }}" value="{{ loop.index0 }}"> {{ option }}</label>{% endfor %}{% if q.evidence is defined %}<p class="evidence" hidden>Source: {{ q.evidence }}</p>{% endif %}</fieldset>{% endfor %}{{ controls() }}</div></section>{% endmacro %}
+<div class="ytwp-lesson" lang="en-US">
+<style>{{ css }}</style>
+<header><p class="eyebrow">MAESTRO · ENGLISH LEARNING · {{ lesson.level }}</p><h1>{{ lesson.title }}</h1><a class="watch" href="{{ url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></header>
+<section><h2>Summary</h2><p>{{ highlight(lesson.summary.introduction) }}</p>{% for s in lesson.summary.sections %}<h3>{{ s.heading }}</h3>{% for p in s.paragraphs %}<p>{{ highlight(p) }}</p>{% endfor %}{% endfor %}<p>{{ highlight(lesson.summary.conclusion) }}</p></section>
+<details><summary>Language palette · connectors</summary><p class="chips">{% for c in lesson.connectors %}<span>{{ c }}</span>{% endfor %}</p></details>
+<section><h2>Vocabulary</h2><div class="table-scroll"><table><thead><tr><th>Term</th><th>IPA</th><th>Definition</th><th>Example</th></tr></thead><tbody>{% for v in lesson.vocabulary %}<tr><td><button type="button" data-speak="{{ v.term }}" aria-label="Pronounce {{ v.term }}">🔊</button> {{ v.term }}</td><td>{{ v.ipa }}</td><td>{{ v.definition }}</td><td>{{ v.example }}</td></tr>{% endfor %}</tbody></table></div></section>
+<section><h2>Vocabulary flashcards</h2><div class="flashcards"><div class="flashcard" aria-live="polite"><p class="card-term"></p><p class="card-back" hidden></p></div><div class="actions"><button type="button" data-card="previous">Previous</button><button type="button" data-card="flip">Flip</button><button type="button" data-card="shuffle">Shuffle</button><button type="button" data-card="next">Next</button><button type="button" data-card="speak">Pronounce</button></div><p class="card-count" role="status"></p></div></section>
+<section><h2>Lexical focus · chunks</h2><ul>{% for c in lesson.chunks %}<li><strong>{{ c.phrase }}</strong> · {{ c.kind }}<p>{{ c.context }}</p></li>{% endfor %}</ul></section>
+<p class="chips">{% for c in word_bank %}<span>{{ c }}</span>{% endfor %}</p>{{ gap_group(lesson.chunk_exercises, 'De-chunking: complete the expressions') }}
+<section><h2>While-viewing tasks</h2>{% for key, name in [('notes','Guided notes'),('questions','Questions'),('checklist','Observation checklist')] %}<details{% if loop.first %} open{% endif %}><summary>{{ name }}</summary><ul>{% for item in lesson.listening[key] %}<li><label>{% if key == 'checklist' %}<input type="checkbox"> {{ item }}{% else %}{{ item }}<input type="text" autocomplete="off">{% endif %}</label></li>{% endfor %}</ul></details>{% endfor %}<p><a class="watch" href="{{ url }}" target="_blank" rel="noopener noreferrer">Watch the video ↗</a></p></section>
+{{ gap_group(lesson.gap_exercises, 'Fill in the blanks') }}
+{{ choices(lesson.quiz, 'Vocabulary quiz', 'vocab') }}
+{{ choices(facts, 'Fact or fiction', 'fact') }}
+<section><h2>Extension activities</h2>{% for mode, activities in lesson.extensions.items() %}<details{% if loop.first %} open{% endif %}><summary>{{ mode|capitalize }} work</summary>{% for a in activities %}<h3>{{ a.title }} <small>{{ a.difficulty }}</small></h3><p>{{ a.task }}</p>{% endfor %}</details>{% endfor %}</section>
+<footer>Source-based practice · CEFR target {{ lesson.level }} · Review before teaching.</footer>
+<script>{{ js }}</script>
+</div>
